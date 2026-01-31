@@ -68,7 +68,7 @@ public:
 
                 if (need_rerender){
                     auto compute = ex::just(&state_->fb) |
-                        mandelbrot::MakeComputeSender(state_->render_settings, state_->app_state.viewport, need_rerender);
+                        mandelbrot::MakeComputeSender(state_->render_settings, state_->app_state.viewport);
                     auto display = render::MakeSfmlDisplaySender(*state_);
                     return ex::on(compute_sched, std::move(compute)) | ex::on(sfml_sched, std::move(display));
                 } else {
