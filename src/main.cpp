@@ -21,11 +21,11 @@ namespace ex = stdexec;
 
 class WaitForFPS {
 public:
-    static constexpr float TARGET_FPS = 60.0f;
-    static constexpr float FRAME_TIME_MS = 1000.0f / TARGET_FPS;
-
-    explicit WaitForFPS(FrameClock &frame_clock, unsigned int target_fps)
-        : frame_clock_(frame_clock), frame_time_(1s / target_fps) {}
+    explicit WaitForFPS(FrameClock& frame_clock, unsigned int target_fps = 60)
+        : frame_clock_(frame_clock)
+        , frame_time_(std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::seconds(1) / target_fps)) 
+    {}
 
     void operator()() {
         auto cur_frame_duration = frame_clock_.GetFrameTime();
@@ -38,7 +38,7 @@ public:
 
 private:
     FrameClock &frame_clock_;
-    const std::chrono::milliseconds frame_time_ = 1ms;
+    const std::chrono::microseconds frame_time_;
 };
 
 class MandelbrotApp {
