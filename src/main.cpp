@@ -66,18 +66,15 @@ public:
                 bool need_rerender = state_->app_state.need_rerender;
                 state_->app_state.need_rerender = false;
 
-                if (need_rerender){
-                    auto compute = ex::just(&state_->fb) |
-                        mandelbrot::MakeComputeSender(state_->render_settings, state_->app_state.viewport);
-                    auto display = render::MakeSfmlDisplaySender(*state_);
-                    return ex::on(compute_sched, std::move(compute)) | ex::on(sfml_sched, std::move(display));
-                } else {
-                    return ex::just();
-                }
-            }) | ex::then([this]() { WaitForFPS{state_->frame_clock, 60}(); });;
+                auto compute = ex::just(&state_->fb) |
+                    mandelbrot::MakeComputeSender(state_->render_settings, state_->app_state.viewport, need_rerender);
+                auto display = render::MakeSfmlDisplaySender(*state_);
+                return ex::on(compute_sched, std::move(compute)) | ex::on(sfml_sched, std::move(display));
+            }) | 
+            ex::then([this]() { WaitForFPS{state_->frame_clock, 60}(); });
 
         auto repeated_pipeline = std::move(process_frame) | ex::then([this] { return state_->app_state.should_exit; }) |
-                                 exec::repeat_effect_until();
+                                 exec::repeat_until();
         ex::sync_wait(std::move(repeated_pipeline));
     }
 

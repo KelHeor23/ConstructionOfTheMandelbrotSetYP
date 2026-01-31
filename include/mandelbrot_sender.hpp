@@ -12,9 +12,12 @@ namespace ex = stdexec;
 
 namespace mandelbrot {
 
-static auto MakeComputeSender(RenderSettings settings, ViewPort viewport) {
+static auto MakeComputeSender(RenderSettings settings, ViewPort viewport, bool need_rerender) {
     static AvrTimeCounter time_counter;
-    return ex::then([settings, viewport](FrameBuffer *fb) {
+    return ex::then([settings, viewport, need_rerender](FrameBuffer *fb) {
+        if (need_rerender)
+            return fb;
+        
         time_counter.Start();
 
         const std::uint32_t width = fb->width;
